@@ -1,0 +1,22 @@
+[package]
+name = "gdserde"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = ["godot/api-4-5", "use_yaml", "use_toml"]
+
+use_yaml = ["serde_yaml"]
+use_toml = ["toml"]
+godot-4-2-2 = ["godot/api-4-2-2"]
+godot-4-3 = ["godot/api-4-3"]
+
+
+[dependencies]
+godot = { git = "https://github.com/godot-rust/gdext", branch = "master" }
+serde = { version = "1.0", features = ["derive"] }
+serde_yaml = { version = "0.9", optional = true }
+toml = { version = "0.8", optional = true }
