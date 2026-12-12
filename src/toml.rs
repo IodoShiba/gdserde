@@ -1,11 +1,13 @@
 
 use godot::prelude::*;
+use crate::location::GdSerdeLocation;
 
 #[derive(GodotClass)]
 #[class(init, base = RefCounted)]
 pub struct GdToml {
     data_parsed : Variant,
-    parse_error : i32
+    parse_error : i32,
+    error_location : Option<GdSerdeLocation>
 }
 
 
@@ -20,6 +22,9 @@ impl GdToml{
         let maybe_value = toml::from_str::<toml::Value>(&s);
         if let Err(err) = maybe_value {
             godot::global::printerr(&[err.to_string().to_godot().to_variant(); 1]);
+
+            self.error_location = err.span().and_then(|span| GdSerdeLocation::from_offset(&s, span.start));
+
             self.parse_error = godot::global::Error::ERR_PARSE_ERROR.ord();
             return godot::global::Error::ERR_PARSE_ERROR;
         }
@@ -29,6 +34,7 @@ impl GdToml{
 
         self.data_parsed = parsed;
         self.parse_error = godot::global::Error::OK.ord();
+        self.error_location = None;
         godot::global::Error::OK
     }
     
@@ -111,6 +117,12 @@ impl GdToml{
     fn get_parse_error(&self) -> godot::global::Error {
         return godot::global::Error::try_from_ord(self.parse_error).unwrap_or_else(|| panic!("Invalid error code: {}", self.parse_error));
     }
+
+    /// Get the error location of the last parse operation.
+    #[func]
+    fn get_location(&self) -> Option<Gd<GdSerdeLocation>> {
+        return self.error_location.clone().map(Gd::from_object)
+    }
 }
 
 
@@ -118,7 +130,8 @@ impl Default for GdToml {
     fn default() -> Self {
         GdToml {
             data_parsed: Variant::default(),
-            parse_error: godot::global::Error::ERR_INVALID_DATA.ord()
+            parse_error: godot::global::Error::ERR_INVALID_DATA.ord(),
+            error_location: None
         }
     }
 }

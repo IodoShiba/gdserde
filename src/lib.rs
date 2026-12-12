@@ -1,6 +1,7 @@
 
 use godot::prelude::*;
 
+pub mod location;
 
 #[cfg(feature = "use_yaml")]
 pub mod yaml;
@@ -8,7 +9,6 @@ pub mod yaml;
 
 #[cfg(feature = "use_toml")]
 pub mod toml;
-
 
 // エントリーポイント
 struct LibEntry;
